@@ -12,6 +12,7 @@ Rectangle {
 	required property CalendarEvents upcomingEvents
 	required property MprisPlayer player
 	required property var notification
+	required property OutputVolume output
 	required property int previewDuration
 
 	readonly property int compactHeight: 38
@@ -19,9 +20,9 @@ Rectangle {
 	readonly property int cardGap: 8
 	readonly property bool expanded: hover.hovered
 	readonly property MprisPlayer playingPlayer: player?.playbackState === MprisPlaybackState.Playing ? player : null
-	readonly property bool showingNotice: !expanded && notification !== null
-	readonly property bool showingTrack: !expanded && !showingNotice && previewTimer.running && playingPlayer !== null
-	readonly property bool previewing: showingNotice || showingTrack
+	readonly property bool showingNotice: !expanded && !output.active && notification !== null
+	readonly property bool showingTrack: !expanded && !output.active && !showingNotice && previewTimer.running && playingPlayer !== null
+	readonly property bool previewing: output.active || showingNotice || showingTrack
 	readonly property bool stacked: availableWidth < 480
 	readonly property real openWidth: Math.min(availableWidth,
 		(stacked ? calendarWidth : sideCardWidth + calendarWidth + cardGap) + 2 * inset)
@@ -32,9 +33,9 @@ Rectangle {
 	readonly property int openHeight: 2 * inset + calendarHeight + (stacked ? sideCardHeight + cardGap : 0)
 
 	readonly property real compactWidth: Math.max(header.implicitWidth,
-		showingNotice ? notice.implicitWidth : showingTrack ? preview.implicitWidth : 0)
+		output.active ? volumePreview.implicitWidth : showingNotice ? notice.implicitWidth : showingTrack ? preview.implicitWidth : 0)
 	width: expanded ? openWidth : Math.min(availableWidth, compactWidth)
-	height: expanded ? openHeight : previewing ? preview.implicitHeight : compactHeight
+	height: expanded ? openHeight + (output.active ? compactHeight : 0) : previewing ? preview.implicitHeight : compactHeight
 	color: "#0b0b0d"
 	border.color: "#38383c"
 	radius: 19
@@ -123,6 +124,19 @@ Rectangle {
 		height: implicitHeight
 		notification: root.notification
 		opacity: root.showingNotice ? 1 : 0
+		visible: opacity > 0
+		Behavior on opacity { NumberAnimation { duration: 100 } }
+	}
+
+	VolumePreview {
+		id: volumePreview
+		anchors.horizontalCenter: parent.horizontalCenter
+		y: root.expanded ? root.openHeight - root.inset / 2 : 0
+		width: Math.min(root.width, implicitWidth)
+		height: root.expanded ? root.compactHeight : implicitHeight
+		percent: root.output.percent
+		muted: root.output.muted
+		opacity: root.output.active ? 1 : 0
 		visible: opacity > 0
 		Behavior on opacity { NumberAnimation { duration: 100 } }
 	}

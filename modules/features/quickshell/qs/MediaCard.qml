@@ -22,7 +22,7 @@ Rectangle {
 			Layout.fillHeight: true
 			Layout.fillWidth: true
 			radius: 11
-			color: palette.coverColor
+			color: artPalette.coverColor
 			readonly property color textColor: {
 				function linear(channel) {
 					return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)
@@ -32,7 +32,7 @@ Rectangle {
 			}
 			Behavior on color { ColorAnimation { duration: 180 } }
 
-			ArtworkPalette { id: palette; artwork: cover.image }
+			ArtworkPalette { id: artPalette; artwork: cover.image }
 
 			RowLayout {
 				id: trackRow
