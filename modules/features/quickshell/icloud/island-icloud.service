@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh the island's iCloud calendars
+ConditionPathExists=%h/.config/quickshell-icloud/app-password
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart="%h/.local/share/quickshell-icloud/vdirsyncer/bin/vdirsyncer" -c "%h/.config/quickshell-icloud/vdirsyncer.conf" sync icloud
+ExecStartPost=/run/current-system/sw/bin/touch "%h/.local/share/quickshell-icloud/last-sync"

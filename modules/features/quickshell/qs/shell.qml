@@ -1,43 +1,77 @@
-import Quickshell
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
+import Quickshell
+import Quickshell.Services.Mpris
 
-Scope {
-	PanelWindow {
-		anchors {
-			top: true
-			left: true
-			right: true
+ShellRoot {
+	id: shell
+
+	readonly property int previewDuration: 3500
+	readonly property var players: Mpris.players.values
+	property MprisPlayer selectedPlayer: null
+
+	function selectPlayer(changedPlayer) {
+		const playing = MprisPlaybackState.Playing
+		const current = players.includes(selectedPlayer) ? selectedPlayer : null
+		if (changedPlayer?.playbackState === playing && players.includes(changedPlayer)) {
+			selectedPlayer = changedPlayer
+		} else if (current?.playbackState !== playing) {
+			selectedPlayer = players.find(player => player.playbackState === playing)
+				?? current ?? players.find(player => player.playbackState === MprisPlaybackState.Paused) ?? null
 		}
+	}
 
-		implicitHeight: 42
-		color: "transparent"
+	onPlayersChanged: selectPlayer(null)
 
-		ClockWidget {
-			implicitHeight: 36
-			implicitWidth: 72
+	MakoNotifications { id: notifications; previewDuration: shell.previewDuration }
+
+	SystemClock {
+		id: clock
+		precision: SystemClock.Minutes
+	}
+
+	CalendarEvents {
+		id: upcoming
+		startDate: clock.date
+		dayCount: 90
+	}
+
+	Variants {
+		model: shell.players
+		Connections {
+			required property MprisPlayer modelData
+			target: modelData
+			Component.onCompleted: shell.selectPlayer(modelData)
+			function onPlaybackStateChanged() { shell.selectPlayer(modelData) }
 		}
+	}
 
-		Rectangle {
-			anchors.top: parent.top
-			anchors.right: parent.right
-			anchors.verticalCenter: parent.verticalCenter
+	Variants {
+		model: Quickshell.screens
 
-			anchors.topMargin: 8
-			anchors.rightMargin: battery.implicitWidth / 2
+		PanelWindow {
+			required property ShellScreen modelData
 
-			implicitHeight: battery.implicitHeight + 24
-			implicitWidth: battery.implicitWidth + 24
+			screen: modelData
+			anchors { top: true; left: true; right: true }
+			implicitHeight: Math.ceil(island.height) + 10
+			exclusiveZone: island.compactHeight + 10
+			color: "transparent"
+			mask: Region { item: island }
 
-			radius: 15
-
-			color: "#2d2d2d"
-
-			BatteryWidget {
-				id: battery
-				anchors.centerIn: parent
+			Island {
+				id: island
+				anchors.horizontalCenter: parent.horizontalCenter
+				anchors.top: parent.top
+				anchors.topMargin: 5
+				availableWidth: parent.width
+				date: clock.date
+				upcomingEvents: upcoming
+				player: shell.selectedPlayer
+				notification: notifications.latest
+				previewDuration: shell.previewDuration
 			}
 		}
-
 	}
 }

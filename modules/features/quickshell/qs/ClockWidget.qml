@@ -1,36 +1,12 @@
-import Quickshell
 import QtQuick
 
+Text {
+	required property date date
 
-Rectangle {
-	id: clock
-
-	anchors.top: parent.top
-	anchors.topMargin: 6
-	anchors.horizontalCenter: parent.horizontalCenter
-
-	implicitHeight: parent.implicitHeight + 20
-	implicitWidth: parent.implicitWidth + 46
-
-	radius: 15
-	color: "#2d2d2d"
-
-	Text {
-		id: clocktext
-		SystemClock {
-			id: sysclock
-			precision: SystemClock.Minutes
-		}
-
-		anchors.centerIn: parent
-
-		text: Qt.formatDateTime(sysclock.date, "HH:mm")
-		color: "white"
-		font.pixelSize: 16
-	}
-
-	MouseArea {
-		hoverEnabled: true
-		anchors.fill: parent
-	}
+	text: Qt.formatTime(date, "hh:mm")
+	color: "#fafafa"
+	font.family: "Inter"
+	font.pixelSize: 17
+	font.weight: Font.DemiBold
+	font.features: { "tnum": 1 }
 }
