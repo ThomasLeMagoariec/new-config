@@ -5,6 +5,13 @@
 		virtualisation.docker = {
 			enable = true;
 		};
+
+		virtualisation.virtualbox.host= {
+			enable = true;
+			enableExtensionPack = true;
+		};
+
+		users.extraGroups.vboxusers.members = [ "thomas" ];
 		users.users.thomas.extraGroups = [ "docker" ];
 
 	});
