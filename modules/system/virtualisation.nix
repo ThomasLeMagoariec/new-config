@@ -14,5 +14,8 @@
 		users.extraGroups.vboxusers.members = [ "thomas" ];
 		users.users.thomas.extraGroups = [ "docker" ];
 
+		boot.kernelModules = [ "vboxdrv" "vboxnetadp" "vboxnetflt" ];
+		boot.extraModulePackages = [ kernelModules ];
+
 	});
 }
